@@ -170,17 +170,34 @@ function SpeedToLead() {
 
     setError("");
     setStage("sending");
+    const payload = {
+      client_id: "abn_internal",
+      lead_name: cleanName,
+      lead_phone: e164,
+      service_requested: "Speed-to-lead demo",
+    };
+    const postOnce = async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        return await fetch(SPEED_TO_LEAD_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          cache: "no-store",
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+    };
     try {
-      const response = await fetch(SPEED_TO_LEAD_API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          client_id: "abn_internal",
-          lead_name: cleanName,
-          lead_phone: e164,
-          service_requested: "Speed-to-lead demo",
-        }),
-      });
+      let response: Response;
+      try {
+        response = await postOnce();
+      } catch {
+        response = await postOnce();
+      }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json().catch(() => ({}));
       if (data.status === "throttled") {
@@ -195,7 +212,7 @@ function SpeedToLead() {
       setStage("dialing");
     } catch {
       setStage("error");
-      setError("We couldn't start the call. Try once more, or call us directly.");
+      setError("We couldn't reach the calling line. Call us directly at (952) 592-8527 and we'll start your demo by hand.");
     }
   };
 
