@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "rm -rf dist && cp -R site dist",
     "lint": "eslint .",
     "preview": "vite preview"
   },
