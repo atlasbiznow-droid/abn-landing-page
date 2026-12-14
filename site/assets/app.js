@@ -44,7 +44,7 @@
   function recalc() {
     var cv = Number(caseInput.value);
     var mi = Number(missedInput.value);
-    // ADA benchmarks: 87% hang up on voicemail; 20% of those would have booked.
+    // Industry averages: 87% hang up on voicemail; 20% of those would have booked.
     var monthly = Math.round(mi * 0.87 * 0.2 * cv * 4.33);
     var annual = monthly * 12;
     caseValue.textContent = money(cv);
